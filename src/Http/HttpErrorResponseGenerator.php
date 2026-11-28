@@ -97,7 +97,7 @@ final readonly class HttpErrorResponseGenerator implements HttpErrorResponseGene
             $response = $response->withAddedHeader('Vary', 'Accept');
         }
 
-        if (strtoupper($context->request->getMethod()) !== 'HEAD') {
+        if ($context->request->getMethod() !== \Componenta\Http\HttpMethod::HEAD) {
             \Componenta\Error\Internal\StreamWriter::write($response->getBody(), $rendered->content);
         }
 
