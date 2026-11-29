@@ -41,6 +41,8 @@ jobs:
           coverage: none
           tools: composer:v2
       - run: composer validate --strict
+      # Explicit source integration; the production constraint remains ^2.0.
+      - run: composer require --no-interaction --no-update 'componenta/http:dev-refactor/http-primitives-v2#a1a4bf0b2885dbc6953a7569d48a8a4ca7f65532'
       - run: composer install --no-interaction --prefer-dist
       - run: composer audit --locked --no-dev --no-interaction
       - run: find src tests benchmarks -type f \( -name '*.php' -o -name '*.phtml' \) -print0 | xargs -0 -n 1 php -l
@@ -56,6 +58,8 @@ jobs:
           extensions: mbstring
           coverage: none
           tools: composer:v2
+      # Explicit source integration; the production constraint remains ^2.0.
+      - run: composer require --no-interaction --no-update 'componenta/http:dev-refactor/http-primitives-v2#a1a4bf0b2885dbc6953a7569d48a8a4ca7f65532'
       - run: composer install --no-interaction --prefer-dist
       - run: composer test:integration
 
@@ -69,6 +73,8 @@ jobs:
           extensions: mbstring
           coverage: none
           tools: composer:v2
+      # Explicit source integration; the production constraint remains ^2.0.
+      - run: composer require --no-interaction --no-update 'componenta/http:dev-refactor/http-primitives-v2#a1a4bf0b2885dbc6953a7569d48a8a4ca7f65532'
       - run: composer install --no-interaction --prefer-dist
       - run: composer phpstan
 
@@ -82,6 +88,8 @@ jobs:
           extensions: mbstring
           coverage: none
           tools: composer:v2
+      # Explicit source integration; the production constraint remains ^2.0.
+      - run: composer require --no-interaction --no-update 'componenta/http:dev-refactor/http-primitives-v2#a1a4bf0b2885dbc6953a7569d48a8a4ca7f65532'
       - run: composer install --no-interaction --prefer-dist
       - run: composer benchmark
 
@@ -111,6 +119,7 @@ jobs:
         run: |
           composer config repositories.error-handler '{"type":"path","url":"../core","options":{"symlink":false,"versions":{"componenta/error-handler":"2.0.0"}}}'
           composer validate --strict
+          composer require --no-interaction --no-update 'componenta/http:dev-refactor/http-primitives-v2#a1a4bf0b2885dbc6953a7569d48a8a4ca7f65532'
           composer update --no-interaction --prefer-dist
           composer audit --locked --no-dev --no-interaction
           composer test
@@ -136,6 +145,7 @@ jobs:
         run: |
           composer config repositories.error-handler '{"type":"path","url":"../core","options":{"symlink":false,"versions":{"componenta/error-handler":"2.0.0"}}}'
           composer validate --strict
+          composer require --no-interaction --no-update 'componenta/http:dev-refactor/http-primitives-v2#a1a4bf0b2885dbc6953a7569d48a8a4ca7f65532'
           composer require --dev --no-interaction --no-update 'componenta/di:dev-main'
           composer update --no-interaction --prefer-dist
           composer audit --locked --no-dev --no-interaction
