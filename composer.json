@@ -4,7 +4,7 @@
     "type": "library",
     "license": "MIT",
     "require": {
-        "componenta/clock": "dev-refactor/monotonic-standalone-clock-2026-11-29",
+        "componenta/clock": "^1.2 || ^2.0",
         "componenta/http": "^2.0",
         "ext-mbstring": "*",
         "nyholm/psr7-server": "^1.1",
@@ -58,11 +58,5 @@
             }
         }
     },
-    "prefer-stable": true,
-    "repositories": [
-        {
-            "type": "vcs",
-            "url": "https://github.com/componenta/clock.git"
-        }
-    ]
+    "prefer-stable": true
 }

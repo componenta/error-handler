@@ -2,7 +2,7 @@ name: Verify error handler
 
 on:
   push:
-    branches: [refactor/error-handler-v2]
+    branches: [refactor/error-handler-v2, refactor/shared-clock-2026-11-29]
   pull_request:
   workflow_dispatch:
   workflow_call:
