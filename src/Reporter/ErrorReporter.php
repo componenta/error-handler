@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Componenta\Error\Reporter;
 
-use Componenta\Error\Clock\UtcClock;
+use Componenta\Clock\Clock;
 use Componenta\Error\ErrorContextInterface;
 use Componenta\Error\ErrorOccurrence;
 use Componenta\Error\Event\ErrorEvent;
@@ -30,7 +30,7 @@ final class ErrorReporter implements ErrorReporterInterface
     public function __construct(
         private readonly ErrorListenerProviderInterface $listeners = new ArrayErrorListenerProvider(),
         private readonly ErrorReportingPolicyInterface $policy = new NonReportableErrors(),
-        private readonly ClockInterface $clock = new UtcClock(),
+        private readonly ClockInterface $clock = new Clock(),
         private readonly ListenerExceptionPolicy $listenerExceptionPolicy = ListenerExceptionPolicy::Swallow,
     ) {
     }
@@ -90,7 +90,7 @@ final class ErrorReporter implements ErrorReporterInterface
         } catch (Throwable $failure) {
             FailureLog::write('reporting clock', $failure, $error->exception);
 
-            return (new UtcClock())->now();
+            return (new Clock())->now();
         }
     }
 

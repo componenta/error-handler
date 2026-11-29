@@ -4,15 +4,22 @@ declare(strict_types=1);
 
 namespace Componenta\Error\Clock;
 
+use Componenta\Clock\Clock;
 use DateTimeImmutable;
-use DateTimeZone;
 use Psr\Clock\ClockInterface;
 
-/** System wall clock returning the current time in UTC. */
+/** Compatibility adapter for the public UTC clock class. */
 final readonly class UtcClock implements ClockInterface
 {
+    private Clock $clock;
+
+    public function __construct()
+    {
+        $this->clock = new Clock();
+    }
+
     public function now(): DateTimeImmutable
     {
-        return new DateTimeImmutable('now', new DateTimeZone('UTC'));
+        return $this->clock->now();
     }
 }
