@@ -938,6 +938,9 @@ final class PrettyPageRenderer implements ErrorRendererInterface
         }
 
         $realPath = self::resolveLocalPath($path) ?: $path;
+        if (DIRECTORY_SEPARATOR === '\\') {
+            $realPath = str_replace('/', '\\', $realPath);
+        }
 
         foreach ($this->basePaths as $base) {
             if (str_starts_with($realPath, $base . DIRECTORY_SEPARATOR)) {
