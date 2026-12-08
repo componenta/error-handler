@@ -86,6 +86,21 @@ final class HttpErrorHandlerTest extends TestCase
         self::assertSame(201, $response->getStatusCode());
     }
 
+    public function testLateHttpGeneratorDoesNotOvertakeAnEarlierGeneratorAtTheSamePriority(): void
+    {
+        $factory = new Psr17Factory();
+        $handler = new HttpErrorHandler(new HttpErrorHandlerStub($factory->createResponse(500)));
+        $handler->addGenerator(new HttpErrorHandlerStub($factory->createResponse(200)), priority: 10);
+        $handler->addGenerator(new HttpErrorHandlerStub($factory->createResponse(201)), priority: 20);
+        $error = new ErrorOccurrence(new RuntimeException(), 'ERR-test');
+        $context = $this->context();
+        self::assertSame(201, $handler->handle($error, $context)->getStatusCode());
+
+        $handler->addGenerator(new HttpErrorHandlerStub($factory->createResponse(202)), priority: 20);
+
+        self::assertSame(201, $handler->handle($error, $context)->getStatusCode());
+    }
+
     public function testSpecializedGeneratorCanIntentionallyRecoverWithRedirect(): void
     {
         $factory = new Psr17Factory();

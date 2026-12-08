@@ -19,6 +19,8 @@ use Throwable;
 use Componenta\Error\Http\EmergencyHttpResponseGenerator;
 use Componenta\Error\Internal\FailureLog;
 
+use function Componenta\Array\array_sort_by_int_field;
+
 final class HttpErrorHandler implements HttpErrorHandlerInterface
 {
 
@@ -143,10 +145,7 @@ final class HttpErrorHandler implements HttpErrorHandlerInterface
     private function sortGenerators(): void
     {
         if ($this->needsSort) {
-            usort(
-                $this->generators,
-                static fn(array $a, array $b): int => $b['priority'] <=> $a['priority'],
-            );
+            $this->generators = array_values(array_sort_by_int_field($this->generators));
             $this->needsSort = false;
         }
     }

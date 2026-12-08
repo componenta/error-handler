@@ -6,6 +6,8 @@ namespace Componenta\Error\Event\Provider\Internal;
 
 use Throwable;
 
+use function Componenta\Array\array_sort_by_int_field;
+
 /**
  * @internal Sorted routing metadata. Cache contains only immutable registrations,
  * never events, exception objects, support decisions or resolved services.
@@ -25,10 +27,8 @@ final class ListenerIndex
     /** @param list<array{exception: class-string<Throwable>, value: T, priority: int}> $registrations */
     public function __construct(array $registrations)
     {
-        // PHP sort is stable for equal keys; the original registration order
-        // is the tie-breaker across all matching exception types.
-        usort($registrations, static fn (array $a, array $b): int => $b['priority'] <=> $a['priority']);
-        $this->registrations = $registrations;
+        // Equal priorities retain the registration order across exception types.
+        $this->registrations = array_values(array_sort_by_int_field($registrations));
     }
 
     /** @return list<T> */

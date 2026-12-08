@@ -76,6 +76,22 @@ final class CliErrorHandlerTest extends TestCase
         self::assertStringContainsString('high', $output->fetch());
     }
 
+    public function testEqualTopPrioritiesKeepCliHandlersInRegistrationOrder(): void
+    {
+        $handler = new CliErrorHandler(new CliErrorHandlerStub(renderOutput: 'fallback'));
+        $handler->addHandler(new CliErrorHandlerStub(renderOutput: 'lower'), priority: PHP_INT_MAX - 1);
+        $handler->addHandler(new CliErrorHandlerStub(renderOutput: 'first'), priority: PHP_INT_MAX);
+        $handler->addHandler(new CliErrorHandlerStub(renderOutput: 'second'), priority: PHP_INT_MAX);
+
+        $output = new BufferedOutput();
+        $handler->handle(
+            new ErrorOccurrence(new RuntimeException(), 'ERR-test'),
+            new CliContext(new ArrayInput([]), $output),
+        );
+
+        self::assertSame('first' . PHP_EOL, $output->fetch());
+    }
+
     public function testHandleReportsExceptionWithErrorId(): void
     {
         $reported = [];

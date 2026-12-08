@@ -7,6 +7,8 @@ namespace Componenta\Error\Renderer;
 use Componenta\Error\ErrorContextInterface;
 use Componenta\Error\ErrorOccurrence;
 
+use function Componenta\Array\array_sort_by_int_field;
+
 /**
  * Composite error renderer with priority-based selection
  *
@@ -111,10 +113,7 @@ final class CompositeErrorRenderer implements ErrorRendererInterface
     private function sortRenderers(): void
     {
         if ($this->needsSort) {
-            usort(
-                $this->renderers,
-                static fn(array $a, array $b): int => $b['priority'] <=> $a['priority'],
-            );
+            $this->renderers = array_values(array_sort_by_int_field($this->renderers));
             $this->needsSort = false;
         }
     }

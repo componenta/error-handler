@@ -17,6 +17,8 @@ use Componenta\Error\Internal\FailureLog;
 use Symfony\Component\Console\Output\ConsoleOutputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
+use function Componenta\Array\array_sort_by_int_field;
+
 final class CliErrorHandler implements CliErrorHandlerInterface
 {
 
@@ -108,10 +110,7 @@ final class CliErrorHandler implements CliErrorHandlerInterface
     private function sortHandlers(): void
     {
         if ($this->needsSort) {
-            usort(
-                $this->handlers,
-                static fn(array $a, array $b): int => $b['priority'] <=> $a['priority'],
-            );
+            $this->handlers = array_values(array_sort_by_int_field($this->handlers));
             $this->needsSort = false;
         }
     }

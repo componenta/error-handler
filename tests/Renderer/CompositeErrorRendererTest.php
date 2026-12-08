@@ -14,6 +14,7 @@ use Componenta\Error\ErrorContextInterface;
 use Componenta\Error\Renderer\ErrorRendererInterface;
 use Componenta\Error\Renderer\RenderedError;
 use Componenta\Error\Renderer\CompositeErrorRenderer;
+use Componenta\Error\Tests\Fixture\ErrorRendererStub;
 
 #[TestDox('CompositeErrorRenderer')]
 final class CompositeErrorRendererTest extends TestCase
@@ -58,6 +59,18 @@ final class CompositeErrorRendererTest extends TestCase
         $output = $composite->render(new ErrorOccurrence(new RuntimeException(), 'ERR-test'), CliContext::fromArgv())->content;
 
         self::assertSame('high', $output);
+    }
+
+    public function testEqualPrioritiesKeepRenderersInRegistrationOrder(): void
+    {
+        $composite = new CompositeErrorRenderer();
+        $composite->addRenderer(new ErrorRendererStub('lower'), priority: PHP_INT_MIN);
+        $composite->addRenderer(new ErrorRendererStub('first'), priority: 10);
+        $composite->addRenderer(new ErrorRendererStub('second'), priority: 10);
+
+        $rendered = $composite->render(new ErrorOccurrence(new RuntimeException(), 'ERR-test'), CliContext::fromArgv());
+
+        self::assertSame('first', $rendered->content);
     }
 
     public function testRenderUsesFallbackWhenNoneSupports(): void
