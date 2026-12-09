@@ -16,7 +16,7 @@ on:
         description: Ref of the compatible application integration package
         required: false
         type: string
-        default: refactor/error-handler-v2
+        default: v2.0.0
 
 permissions:
   contents: read
@@ -124,7 +124,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: componenta/error-handler-app
-          ref: ${{ inputs.app_ref || 'refactor/error-handler-v2' }}
+          ref: ${{ inputs.app_ref || 'v2.0.0' }}
           path: app
       - uses: shivammathur/setup-php@v2
         with:
@@ -136,7 +136,7 @@ jobs:
         run: |
           composer config repositories.error-handler '{"type":"path","url":"../core","options":{"symlink":false,"versions":{"componenta/error-handler":"2.0.0"}}}'
           composer validate --strict
-          composer require --dev --no-interaction --no-update 'componenta/di:dev-main'
+          composer require --dev --no-interaction --no-update 'componenta/di:^6.0'
           composer update --no-interaction --prefer-dist
           composer audit --locked --no-dev --no-interaction
           composer test
