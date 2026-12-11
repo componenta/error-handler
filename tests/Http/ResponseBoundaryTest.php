@@ -62,6 +62,7 @@ final class ResponseBoundaryTest extends TestCase
     {
         $written = '';
         $stream = $this->createStub(StreamInterface::class);
+        $stream->method('isWritable')->willReturn(true);
         $stream->method('write')->willReturnCallback(static function (string $bytes) use (&$written): int {
             $part = substr($bytes, 0, 3);
             $written .= $part;
@@ -93,6 +94,7 @@ final class ResponseBoundaryTest extends TestCase
         $body = str_repeat('0123456789', 2000);
         $actual = '';
         $stream = $this->createStub(StreamInterface::class);
+        $stream->method('isWritable')->willReturn(true);
         $stream->method('write')->willReturnCallback(static function (string $bytes) use (&$actual): int {
             self::assertLessThanOrEqual(8192, strlen($bytes));
             $part = substr($bytes, 0, 17);

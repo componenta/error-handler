@@ -44,7 +44,7 @@ final readonly class EmergencyHttpResponseGenerator implements HttpErrorResponse
             $response = $response->withHeader('X-Error-ID', $id);
         }
         if ($context->request->getMethod() !== \Componenta\Http\HttpMethod::HEAD) {
-            \Componenta\Error\Internal\StreamWriter::write($response->getBody(), 'An unexpected error occurred' . ($id !== null ? "\nError ID: " . $id : ''));
+            \Componenta\Error\Internal\ErrorResponseBody::write($response->getBody(), 'An unexpected error occurred' . ($id !== null ? "\nError ID: " . $id : ''));
         }
 
         return $response;
