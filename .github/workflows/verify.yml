@@ -2,7 +2,7 @@ name: Verify error handler
 
 on:
   push:
-    branches: [refactor/error-handler-v2, 'audit/verified-*']
+    branches: [main]
   pull_request:
   workflow_dispatch:
   workflow_call:

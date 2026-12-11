@@ -37,8 +37,7 @@
     "minimum-stability": "stable",
     "extra": {
         "branch-alias": {
-            "dev-main": "2.0.x-dev",
-            "dev-refactor/error-handler-v2": "2.0.x-dev"
+            "dev-main": "2.0.x-dev"
         }
     },
     "scripts": {
