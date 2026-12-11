@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Componenta\Error\Tests\Fixture;
 
-use Componenta\Error\Context\AttributeDefault;
 use Componenta\Error\Context\CliContext;
 use Componenta\Error\Context\CliErrorContextInterface;
+use Componenta\Stdlib\DefaultValue;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
@@ -30,7 +30,7 @@ final class ContractCliContext implements CliErrorContextInterface
         return $this->context->getAttributes();
     }
 
-    public function getAttribute(string|int $key, mixed $default = AttributeDefault::None): mixed
+    public function getAttribute(string|int $key, mixed $default = DefaultValue::None): mixed
     {
         return $this->context->getAttribute($key, $default);
     }
