@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Componenta\Error\Tests\Reporter;
 
 use Componenta\Error\ErrorOccurrence;
-use Componenta\Error\Clock\UtcClock;
 use Componenta\Error\Context\CliContext;
 use Componenta\Error\Event\ErrorEventInterface;
 use Componenta\Error\Event\ErrorListener;
@@ -39,10 +38,23 @@ final class ReporterClockTest extends TestCase
         self::assertSame($instant, $events[0]->timestamp);
     }
 
-    public function testDefaultClockReturnsUtcTime(): void
+    public function testDefaultReporterTimestampsEventsInUtcRegardlessOfTheProcessTimezone(): void
     {
-        $before = time();
-        $now = (new UtcClock())->now();
+        $now = null;
+        $listener = ErrorListener::createFrom(static function (ErrorEventInterface $event) use (&$now): void {
+            $now = $event->timestamp;
+        });
+        $timezone = date_default_timezone_get();
+        try {
+            date_default_timezone_set('Asia/Tokyo');
+            $before = time();
+            $reporter = new ErrorReporter(new ArrayErrorListenerProvider([\Throwable::class => [$listener]]));
+            $reporter->report(new ErrorOccurrence(new RuntimeException(), 'ERR-utc'), CliContext::fromArgv());
+        } finally {
+            date_default_timezone_set($timezone);
+        }
+
+        self::assertInstanceOf(DateTimeImmutable::class, $now);
         self::assertSame('UTC', $now->getTimezone()->getName());
         self::assertGreaterThanOrEqual($before, $now->getTimestamp());
         self::assertLessThanOrEqual(time(), $now->getTimestamp());

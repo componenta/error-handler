@@ -1,6 +1,6 @@
 # Componenta Error Handler
 
-HTTP and CLI error handling for PHP 8.4+ applications.
+HTTP and CLI error handling for PHP 8.5+ applications.
 
 The package contains the reusable error handling layer. It does not choose a concrete PSR-7/PSR-17 implementation. HTTP applications must register `Psr\Http\Message\ResponseFactoryInterface` through one of the `componenta/http-psr-*` integration packages or provide a custom `HttpErrorResponseGeneratorInterface`.
 
@@ -205,7 +205,7 @@ Install `componenta/error-handler-app` for the Componenta configuration provider
 
 ## Version 2 migration
 
-Requires PHP 8.4 or later. Supply listener registrations to `ArrayErrorListenerProvider` and exclusion rules to `NonReportableErrors` at construction time. Context attributes are accessible only through the context contract. All renderers implement `ErrorRendererInterface::render()` and return an immutable, `Stringable` `RenderedError` with `content` and `contentType`. The caller selects the transport; the renderer declares the actual media type. Typed HTTP exceptions replace implicit numeric code mapping. The default handlers isolate reporting failures and use an independent emergency response when a PSR-17 factory is available. Error IDs have 128 bits of random entropy; HTTP responses expose the correlation ID via `X-Error-ID`. Development renderers can expose confidential exception messages or source; use SafeRenderer in production. Never expose HTML log snapshots publicly. Configure handlers and listeners before handling requests, not during requests. Middleware restores PHP error-handler state but cannot intercept fatal process termination or guarantee isolation between overlapping fiber executions.
+Requires PHP 8.5 or later. Supply listener registrations to `ArrayErrorListenerProvider` and exclusion rules to `NonReportableErrors` at construction time. Context attributes are accessible only through the context contract. All renderers implement `ErrorRendererInterface::render()` and return an immutable, `Stringable` `RenderedError` with `content` and `contentType`. The caller selects the transport; the renderer declares the actual media type. Typed HTTP exceptions replace implicit numeric code mapping. The default handlers isolate reporting failures and use an independent emergency response when a PSR-17 factory is available. Error IDs have 128 bits of random entropy; HTTP responses expose the correlation ID via `X-Error-ID`. Development renderers can expose confidential exception messages or source; use SafeRenderer in production. Never expose HTML log snapshots publicly. Configure handlers and listeners before handling requests, not during requests. Middleware restores PHP error-handler state but cannot intercept fatal process termination or guarantee isolation between overlapping fiber executions.
 
 ## Verification
 
@@ -229,7 +229,9 @@ $result->contentType;  // application/json; charset=utf-8
 
 Custom renderers must return `new RenderedError($content, $contentType)`. `CompositeErrorRenderer` forwards the selected result unchanged. HTTP generators use its content and type directly, while CLI handlers write only its content. There is no separate HTTP rendering contract or implicit string-only fallback.
 
-`ErrorReporter` timestamps each event using an injected PSR-20 `ClockInterface` (UTC system clock by default). The event stores the supplied timestamp. It contains no transport result; the actual HTTP status, if available, is supplied in `ErrorContextAttribute::HTTP_STATUS_CODE`.
+Use `Componenta\Error\Renderer\RenderBuffer::capture($render, $source)` for a synchronous renderer that writes to PHP output buffers. Pass a closure and a name for diagnostics. A string result takes precedence over incidental output. A closure returning `void` supplies the captured output, including intermediate `ob_flush()` calls. Keep the capture buffer open and balance any nested buffers. A nesting error interrupts rendering. Cleanup can only close removable buffers created during the call.
+
+`ErrorReporter` timestamps each event using the supplied PSR-20 `ClockInterface`. The default is `Componenta\Clock\Clock` in UTC. Replace uses of `Componenta\Error\Clock\UtcClock` with `new Componenta\Clock\Clock()`. Events store the supplied timestamp and expose the actual HTTP status, when known, through `ErrorContextAttribute::HTTP_STATUS_CODE`.
 
 `ErrorOccurrence` contains the original `Throwable` and a required ID. `ErrorOccurrenceFactory` creates it once at the catch boundary; the default ID is `ERR-` plus 128 random bits in hexadecimal (no wall-clock suffix). All rendering, handling and reporting contracts take the same occurrence. `HttpStatusResolver` still takes the original exception. Error IDs are not context attributes. The error-handler-app configuration shares `ErrorReporterInterface` across HTTP and CLI; override the interface service to supply a different reporter, policy, listener provider or ID generator. `ErrorEvent` contains only `error`, `context` and `timestamp`.
 

@@ -19,6 +19,8 @@ final class TemplateBufferTest extends TestCase
     public static function brokenTemplates(): iterable
     {
         yield 'unbalanced success' => ['outer<?php ob_start(); echo "nested"; ?>'];
+        yield 'flush followed by failure' => ['outer<?php ob_flush(); throw new RuntimeException("template failed"); ?>'];
+        yield 'replacement at the same depth' => ['outer<?php ob_end_flush(); ob_start(); echo "nested"; ?>'];
         yield 'exception in nested buffer' => ['outer<?php ob_start(); echo "nested"; throw new RuntimeException("template failed"); ?>'];
         yield 'throwing output handler' => ['outer<?php ob_start(static function (string $value): string { throw new RuntimeException("cleanup failed"); }); echo "nested"; throw new RuntimeException("template failed"); ?>'];
     }
@@ -42,6 +44,30 @@ final class TemplateBufferTest extends TestCase
             self::assertSame('parent-buffer', ob_get_contents());
             self::assertStringContainsString('An unexpected error occurred', $html);
             self::assertStringNotContainsString('nested', $html);
+        } finally {
+            while (ob_get_level() > $level) {
+                ob_end_clean();
+            }
+            unlink($template);
+        }
+    }
+
+    public function testTemplateFlushStaysInTheRenderedResponse(): void
+    {
+        $template = tempnam(sys_get_temp_dir(), 'error-template-');
+        self::assertIsString($template);
+        file_put_contents($template, 'first<?php ob_flush(); ?>second<?php ob_flush(); ?>third');
+        $level = ob_get_level();
+        ob_start();
+        try {
+            echo 'caller';
+            $html = (new SafeRenderer(templatePath: $template))->render(
+                new ErrorOccurrence(new RuntimeException(), 'ERR-flush'),
+                new HttpContext(new ServerRequest('GET', '/')),
+            )->content;
+
+            self::assertSame('caller', ob_get_contents());
+            self::assertSame('firstsecondthird', $html);
         } finally {
             while (ob_get_level() > $level) {
                 ob_end_clean();

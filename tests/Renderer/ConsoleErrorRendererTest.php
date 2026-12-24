@@ -22,6 +22,19 @@ use Symfony\Component\Console\Output\ConsoleOutputInterface;
 
 final class ConsoleErrorRendererTest extends TestCase
 {
+    public function testRendersZeroAsTheMessageOfBothTheCurrentAndPreviousException(): void
+    {
+        $error = new ErrorOccurrence(new RuntimeException('0', previous: new RuntimeException('0')), 'ERR-zero');
+        $context = new CliContext(new ArrayInput([]), new BufferedOutput());
+
+        $content = (new ConsoleErrorRenderer(colors: false, terminalWidth: 100, contextLines: 0))
+            ->render($error, $context)->content;
+
+        self::assertMatchesRegularExpression('/│\s+0 +│/u', $content);
+        self::assertStringContainsString('RuntimeException: 0', $content);
+        self::assertStringNotContainsString('(no message)', $content);
+    }
+
     #[DataProvider('contextImplementations')]
     public function testRendersAttributesThroughTheCliContextContract(bool $customContext): void
     {

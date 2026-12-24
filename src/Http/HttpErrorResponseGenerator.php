@@ -10,6 +10,7 @@ use Componenta\Error\Renderer\ErrorRendererInterface;
 use Componenta\Error\Context\ErrorContextAttribute;
 use Componenta\Error\Context\HttpErrorContextInterface;
 use Componenta\Error\Renderer\SafeRenderer;
+use Componenta\Http\Vary;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
 
@@ -48,7 +49,7 @@ final readonly class HttpErrorResponseGenerator implements HttpErrorResponseGene
             $headers = $exception->headers;
             $connectionFields = [];
             foreach ($headers as $name => $value) {
-                if (strtolower($name) !== 'connection') {
+                if (strtolower((string) $name) !== 'connection') {
                     continue;
                 }
                 foreach ((array) $value as $line) {
@@ -59,13 +60,14 @@ final readonly class HttpErrorResponseGenerator implements HttpErrorResponseGene
             }
 
             foreach ($headers as $name => $value) {
-                if (strtolower($name) === 'upgrade' && $statusCode === 426
+                $name = (string) $name;
+                $field = strtolower($name);
+                if ($field === 'upgrade' && $statusCode === 426
                     && $context->request->getProtocolVersion() === '1.1') {
                     $response = $response->withHeader('Upgrade', $value)->withHeader('Connection', 'Upgrade');
                     continue;
                 }
                 // Representation and transport framing are owned by the generator.
-                $field = strtolower($name);
                 if ($field === 'content-range' && $statusCode !== 416) {
                     continue;
                 }
@@ -88,14 +90,7 @@ final readonly class HttpErrorResponseGenerator implements HttpErrorResponseGene
             ->withHeader('Referrer-Policy', 'no-referrer')
             ->withHeader('X-Content-Type-Options', 'nosniff');
 
-        // Vary is either "*" or a list of field names; never append a field
-        // to the wildcard. Avoid duplicating an existing Accept token.
-        $vary = array_map(static fn (string $name): string => strtolower(trim($name)), explode(',', $response->getHeaderLine('Vary')));
-        if (in_array('*', $vary, true)) {
-            $response = $response->withHeader('Vary', '*');
-        } elseif (!in_array('accept', $vary, true)) {
-            $response = $response->withAddedHeader('Vary', 'Accept');
-        }
+        $response = $response->withHeader('Vary', Vary::merge($response->getHeader('Vary'), 'Accept'));
 
         if ($context->request->getMethod() !== \Componenta\Http\HttpMethod::HEAD) {
             \Componenta\Error\Internal\ErrorResponseBody::write($response->getBody(), $rendered->content);

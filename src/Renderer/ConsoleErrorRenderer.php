@@ -198,8 +198,7 @@ final readonly class ConsoleErrorRenderer implements ErrorRendererInterface
         $lines[] = '';
 
         // Message (wrapped)
-        $message = \Componenta\Error\Diagnostic\DiagnosticData::terminal(\Componenta\Error\Diagnostic\DiagnosticData::boundedText($exception->getMessage()) ?: '(no message)');
-        $wrappedMessage = $this->wordWrap($message, $innerWidth);
+        $wrappedMessage = $this->wordWrap(self::exceptionMessage($exception), $innerWidth);
         foreach (explode("\n", $wrappedMessage) as $msgLine) {
             $lines[] = $this->color($msgLine, self::FG_WHITE);
         }
@@ -231,6 +230,13 @@ final readonly class ConsoleErrorRenderer implements ErrorRendererInterface
         }
 
         return $this->box($lines, $width, self::FG_RED);
+    }
+
+    private static function exceptionMessage(Throwable $exception): string
+    {
+        $message = \Componenta\Error\Diagnostic\DiagnosticData::boundedText($exception->getMessage());
+
+        return $message === '' ? '(no message)' : \Componenta\Error\Diagnostic\DiagnosticData::terminal($message);
     }
 
     private function renderCodePreview(string $file, int $errorLine, int $width): string
@@ -411,7 +417,7 @@ final readonly class ConsoleErrorRenderer implements ErrorRendererInterface
         while ($prev !== null && $depth <= $maxDepth) {
             $indent = str_repeat('  ', $depth);
             $type = $this->color(\Componenta\Error\Diagnostic\DiagnosticData::terminal($prev::class), self::FG_YELLOW);
-            $message = $this->truncate(\Componenta\Error\Diagnostic\DiagnosticData::terminal(\Componenta\Error\Diagnostic\DiagnosticData::boundedText($prev->getMessage())) ?: '(no message)', 60);
+            $message = $this->truncate(self::exceptionMessage($prev), 60);
 
             $output[] = sprintf(
                 '%s%s %s: %s',

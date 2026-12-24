@@ -22,6 +22,19 @@ use RuntimeException;
 
 final class ResponseBoundaryTest extends TestCase
 {
+    public function testForwardsNumericExceptionFieldNamesAsStrings(): void
+    {
+        $error = (new UpgradeRequiredException('websocket'))->withHeader('123', 'sample');
+        $generator = new HttpErrorResponseGenerator(new Psr17Factory());
+        $response = $generator->generate(
+            new ErrorOccurrence($error, 'ERR-test'),
+            new HttpContext(new ServerRequest('GET', '/')),
+        );
+
+        self::assertSame(['sample'], $response->getHeader('123'));
+        self::assertSame(426, $response->getStatusCode());
+    }
+
     public function testInvalidCustomStatusCannotProduceSuccessfulErrorResponse(): void
     {
         $factory = new Psr17Factory();
@@ -146,6 +159,18 @@ final class ResponseBoundaryTest extends TestCase
             $response = $generator->generate(new ErrorOccurrence($exception, 'ERR-vary'), $context);
             self::assertSame($expected, $response->getHeaderLine('Vary'));
         }
+    }
+
+    public function testVaryMergesAllLinesAndKeepsTheFirstSpellingOfEachName(): void
+    {
+        $error = (new \Componenta\Http\Exception\NotFoundException())
+            ->withHeader('Vary', ['Origin, ACCEPT-Encoding', 'origin, aCcEpT', 'Accept-Encoding']);
+        $response = (new HttpErrorResponseGenerator(new Psr17Factory()))->generate(
+            new ErrorOccurrence($error, 'ERR-vary'),
+            new HttpContext(new ServerRequest('GET', '/')),
+        );
+
+        self::assertSame('Origin, ACCEPT-Encoding, aCcEpT', $response->getHeaderLine('Vary'));
     }
 
     public function testConnectionOptionsAndStaleRepresentationMetadataAreNotCopied(): void
